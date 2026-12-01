@@ -49,7 +49,7 @@
 <main class="hide" id="app">
 
   <!-- LISTA DE TRIMESTRES -->
-  <section id="vLista">
+  <section id="vLista" class="hide">
     <div class="card">
       <h3>Nuevo trimestre</h3>
       <input id="tNombre" placeholder="Ej. Trimestre enero 2027 o Trimestre julio 2027">
@@ -59,12 +59,16 @@
       <h3>Mis trimestres</h3>
       <div id="listTrim"></div>
     </div>
-    <div class="card">
-      <h3>Entrar con mi cuenta en este móvil</h3>
-      <p class="mut">Si ya tienes cuenta, entra con tu correo y contraseña para ver tus archivos desde este móvil.</p>
+  </section>
+
+  <!-- ACCESO RESTRINGIDO -->
+  <section id="vGate" class="hide">
+    <div class="card" style="text-align:center">
+      <h3 style="font-size:20px">PASA POR CAJA Y HABLA CON ADRIAN :)</h3>
+      <p class="mut">Esta aplicación es privada. Para entrar necesitas una cuenta creada por Adrián.</p>
       <input id="lEmail" type="email" placeholder="Correo electrónico">
       <input id="lPass" type="password" placeholder="Contraseña">
-      <button id="btnLogin" class="sec">Entrar</button>
+      <button id="btnLogin">Entrar</button>
       <p id="lMsg" class="mut"></p>
     </div>
   </section>
@@ -99,15 +103,16 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let trims = [], cur = null;
 
-/* ---------- ENTRADA SIN REGISTRO ---------- */
+/* ---------- ACCESO SOLO CON CUENTA ---------- */
 async function init(){
   const {data:{session}} = await sb.auth.getSession();
-  if(!session){
-    const {error} = await sb.auth.signInAnonymously();
-    if(error){ $('splashMsg').textContent = 'No se pudo abrir: ' + error.message; return; }
-  }
   $('splash').classList.add('hide');
   $('app').classList.remove('hide');
+  if(!session){
+    $('vGate').classList.remove('hide');
+    return;
+  }
+  $('vLista').classList.remove('hide');
   loadTrims();
 }
 init();
